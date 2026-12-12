@@ -5,6 +5,7 @@ export const D = {
   books: [], seq: 0,
   shop: { where: '', date: '', items: [], blank: 2 },
   set: { type: 'r', rw: 57, lw: 50, lh: 70, dpi: 203 },
+  ledger: { entries: [], cats: ['FOOD', 'CAFE', 'LIVING', 'TRANSPORT', 'BILLS', 'CLASS', 'HOBBY', 'STYLE', 'ETC'] },
 };
 
 const load = () => {

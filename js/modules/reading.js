@@ -2,7 +2,7 @@
 import { S, save } from '../store.js';
 import { $, app, esc, today, ymd } from '../util.js';
 import { dims, measure, render } from '../engine.js';
-import { seg, bindSeg, pvBlock, bindPng, later, confirm2 } from '../ui.js';
+import { seg, bindSeg, pvBlock, bindPreview, later, confirm2 } from '../ui.js';
 
 const UNIT = { pages: ['PAGES', 'p', 'p.'], episodes: ['EPISODES', 'ep', 'ep.'], vols: ['VOLS', 'vol', 'vol.'] };
 let cur = null, mode = 'card', slots = 10, cols = 2;
@@ -121,7 +121,7 @@ function vBook() {
     if (k === 'slots') slots = +v; if (k === 'cols') cols = +v; redraw();
   });
   confirm2($('#delb'), '한 번 더 누르면 삭제됩니다', () => { S.books = S.books.filter(x => x !== b); save(); cur = null; vList(); });
-  bindPng(); redraw();
+  bindPreview(redraw); redraw();
 }
 
 export default {

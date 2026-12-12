@@ -52,6 +52,8 @@ export function engine(ctx, W, dry) {
   };
 
   L.gap = h => L.y += h;
+  // 비율 막대 (0~1)
+  L.bar = f => { if (!dry) ctx.fillRect(L.x0, L.y + 2, Math.max(2, (L.x1 - L.x0) * Math.min(1, f)), 8); L.y += 16; };
   L.dash = () => { L.y += 8; if (!dry) for (let x = L.x0; x < L.x1; x += 10) ctx.fillRect(x, L.y, 6, 2); L.y += 12; };
   L.rule = () => { L.y += 8; if (!dry) ctx.fillRect(L.x0, L.y, L.x1 - L.x0, 4); L.y += 14; };
 
