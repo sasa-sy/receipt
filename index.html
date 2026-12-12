@@ -50,9 +50,12 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 label.f input,label.f select,.inp{font-size:16px;color:var(--ink);border:0;border-bottom:1.5px solid var(--ink);background:none;padding:6px 0;border-radius:0;width:100%}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .f-wide{grid-column:1/-1}
-.seg{display:flex;border:1.5px solid var(--ink);width:max-content;max-width:100%;flex-wrap:wrap}
-.seg button{min-height:38px;padding:0 12px;border:0;background:none;cursor:pointer;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;width:100%}
+.seg button{min-height:40px;padding:0 4px;border:0;border-left:1.5px solid var(--ink);background:none;cursor:pointer;font-size:14px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-family:DM,G11B,monospace}
+.sr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;margin-top:10px;font-size:13px}
+.mm{display:flex;gap:8px;align-items:center}.mm input{width:64px;text-align:center}
 .opt{display:grid;gap:6px;font-size:13px;color:var(--mute)}
 .stars{display:flex;gap:4px}
 .stars button{width:40px;height:40px;border:0;background:none;font-size:26px;cursor:pointer;padding:0;line-height:1}
@@ -73,15 +76,17 @@ textarea.inp{min-height:120px;border:1.5px solid var(--ink);padding:8px;font-siz
 <script>
 {
 const K='receipts.v1';
-const D={books:[],seq:0,shop:{where:'',date:'',items:[],blank:2},set:{paper:'r58',dpi:203}};
+const D={books:[],seq:0,shop:{where:'',date:'',items:[],blank:2},set:{type:'r',rw:57,lw:50,lh:70,dpi:203}};
 let S;try{S=Object.assign(structuredClone(D),JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){S=structuredClone(D)}
+if(S.set.paper||!S.set.type){const o=S.set.paper||'r58';S.set={type:o[0]==='l'?'l':'r',rw:o==='r80'?80:57,lw:50,lh:o[0]==='l'?+o.slice(1):70,dpi:S.set.dpi||203}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ymd=s=>s?s.slice(2).replace(/-/g,'.'):'';
 const UNIT={pages:['PAGES','p','p.'],episodes:['EPISODES','ep','ep.'],vols:['VOLS','vol','vol.']};
-const PAPER={r58:['RECEIPT 58mm',384,0],r80:['RECEIPT 80mm',576,0],l70:['LABEL 50×70',400,560],l80:['LABEL 50×80',400,640],l90:['LABEL 50×90',400,720],l100:['LABEL 50×100',400,800]};
+const clamp=(v,a,b,d)=>{v=parseInt(v,10);return isNaN(v)?d:Math.min(b,Math.max(a,v))};
+const dims=()=>{const t=S.set;if(t.type==='l')return[clamp(t.lw,20,100,50)*8,clamp(t.lh,20,300,70)*8];return[t.rw===80?576:384,0]};
 let view='read',cur=null,mode='card',slots=10,cols=2,lastCanvas=null,lastName='receipt.png';
 
 /* ---------- canvas receipt engine ---------- */
@@ -106,12 +111,12 @@ function engine(ctx,W,dry){
  return L;
 }
 function render(build,name){
- const p=PAPER[S.set.paper]||PAPER.r58,W=p[1],s=S.set.dpi/203;
+ const p=dims(),W=p[0],s=S.set.dpi/203;
  const m=document.createElement('canvas').getContext('2d');const L0=engine(m,W,true);build(L0);const H0=Math.ceil(L0.y+M);
  const src=document.createElement('canvas');src.width=Math.round(W*s);src.height=Math.round(H0*s);
  const c=src.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,src.width,src.height);c.scale(s,s);c.fillStyle='#000';c.strokeStyle='#000';c.textBaseline='alphabetic';build(engine(c,W,false));
  let out=src,warn='';
- if(p[2]){const Ht=Math.round(p[2]*s);out=document.createElement('canvas');out.width=src.width;out.height=Ht;const o=out.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,out.width,Ht);
+ if(p[1]){const Ht=Math.round(p[1]*s);out=document.createElement('canvas');out.width=src.width;out.height=Ht;const o=out.getContext('2d');o.fillStyle='#fff';o.fillRect(0,0,out.width,Ht);
   if(src.height>Ht){const k=Ht/src.height;o.drawImage(src,(src.width-src.width*k)/2,0,src.width*k,Ht);warn=`내용이 라벨 길이보다 길어 ${Math.round(k*100)}%로 줄였습니다.`}else o.drawImage(src,0,0)}
  const x=out.getContext('2d'),d=x.getImageData(0,0,out.width,out.height),a=d.data;for(let i=0;i<a.length;i+=4){const v=a[i]*.3+a[i+1]*.59+a[i+2]*.11<150?0:255;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255}x.putImageData(d,0,0);
  lastCanvas=out;lastName=name;
@@ -170,8 +175,8 @@ function vBook(){
  <div class="opt" style="margin-top:14px">MARKED ${esc(u[0])}<div class="bar"><span>${esc(u[2])}</span><input class="inp" id="mk" inputmode="numeric" style="width:100px" placeholder="87"><button class="btn sm" id="mka" type="button">ADD</button></div>
  <div class="chips">${[...b.marks].sort((x,y)=>x-y).map(p=>`<span class="chip">${esc(u[2])}${p}<button type="button" data-del="${p}" aria-label="${p} 삭제">×</button></span>`).join('')}</div></div>
  <div class="dash"></div>
- <div class="bar">${seg('mode',[['card','LIBRARY CARD'],['receipt','RECEIPT']],mode)}</div>
- ${mode==='card'?`<div class="bar" style="margin-top:10px"><span class="hint">칸</span>${seg('slots',[[5,'5'],[10,'10'],[20,'20']],slots)}<span class="hint">열</span>${seg('cols',[[1,'1'],[2,'2']],cols)}</div>`:''}
+ <div class="sr"><span>PRINT</span>${seg('mode',[['card','CARD'],['receipt','RECEIPT']],mode)}</div>
+ ${mode==='card'?`<div class="sr"><span>SLOTS</span>${seg('slots',[[5,'5'],[10,'10'],[20,'20']],slots)}</div><div class="sr"><span>COLS</span>${seg('cols',[[1,'1'],[2,'2']],cols)}</div>`:''}
  ${pvBlock()}
  <div class="dash"></div><button class="btn sm" id="delb" type="button">DELETE BOOK</button>`;
  $('#back').onclick=()=>{cur=null;vRead()};
@@ -185,14 +190,14 @@ function vBook(){
  bindPng();redraw();
 }
 function bindSeg(after){app.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{const k=g.dataset.seg,v=btn.dataset.val;
- if(k==='mode')mode=v;else if(k==='slots')slots=+v;else if(k==='cols')cols=+v;else if(k==='paper')S.set.paper=v;else if(k==='dpi')S.set.dpi=+v;else if(k==='blank')S.shop.blank=+v;save();
+ if(k==='mode')mode=v;else if(k==='slots')slots=+v;else if(k==='cols')cols=+v;else if(k==='type')S.set.type=v;else if(k==='rw')S.set.rw=+v;else if(k==='dpi')S.set.dpi=+v;else if(k==='blank')S.shop.blank=+v;save();
  g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===btn));after(k)}))}
 function vShop(){
  const sh=S.shop;if(!sh.items.length)sh.items.push({name:'',qty:1,price:''});
  app.innerHTML=`<h2>SHOPPING LIST</h2><div class="g2"><label class="f">DATE<input type="date" id="sd" value="${esc(sh.date||today())}"></label><label class="f">WHERE<input id="sw" value="${esc(sh.where)}" placeholder="이마트"></label></div><div class="dash"></div>
  <div class="srow hint"><span>ITEM</span><span>QTY</span><span>PRICE</span><span></span></div>
  <div id="rows">${sh.items.map((it,i)=>`<div class="srow"><input class="inp" data-i="${i}" data-f="name" value="${esc(it.name)}" placeholder="우유"><input class="inp" data-i="${i}" data-f="qty" inputmode="numeric" value="${esc(it.qty)}"><input class="inp" data-i="${i}" data-f="price" inputmode="numeric" value="${esc(it.price)}" placeholder="0"><button type="button" data-rm="${i}" aria-label="삭제">×</button></div>`).join('')}</div>
- <div class="bar" style="margin-top:8px"><button class="btn sm" id="ar" type="button">+ ITEM</button><button class="btn sm" id="clr" type="button">CLEAR</button><span class="hint">빈 줄</span>${seg('blank',[[0,'0'],[2,'2'],[4,'4'],[6,'6']],sh.blank)}</div>
+ <div class="bar" style="margin-top:8px"><button class="btn sm" id="ar" type="button">+ ITEM</button><button class="btn sm" id="clr" type="button">CLEAR</button></div><div class="sr"><span>BLANK</span>${seg('blank',[[0,'0'],[2,'2'],[4,'4'],[6,'6']],sh.blank)}</div>
  <p class="hint">가격은 비워 두면 영수증에 표시되지 않습니다.</p>${pvBlock()}`;
  $('#sd').oninput=e=>{sh.date=e.target.value;save();redraw()};$('#sw').oninput=e=>{sh.where=e.target.value;save();redraw()};
  app.querySelectorAll('[data-f]').forEach(inp=>inp.oninput=()=>{const it=sh.items[+inp.dataset.i];it[inp.dataset.f]=inp.dataset.f==='name'?inp.value:inp.value.replace(/\D/g,'');save();redraw()});
@@ -203,12 +208,17 @@ function vShop(){
  bindSeg(()=>redraw());bindPng();redraw();
 }
 function vSet(){
- app.innerHTML=`<h2>PRINT</h2><div class="opt">PAPER${seg('paper',Object.entries(PAPER).map(([k,v])=>[k,v[0]]),S.set.paper)}</div>
- <div class="opt" style="margin-top:12px">DPI${seg('dpi',[[203,'203'],[300,'300']],S.set.dpi)}</div>
- <p class="hint">203 DPI 기준 1mm ≈ 8px. 영수증지는 인쇄 가능 폭(58mm → 48mm, 80mm → 72mm)으로 출력됩니다. WePrint에서 용지 폭에 맞춰 인쇄하세요.</p>
+ const st=S.set;
+ app.innerHTML=`<h2>PRINT</h2>
+ <div class="sr"><span>TYPE</span>${seg('type',[['r','RECEIPT'],['l','LABEL']],st.type)}</div>
+ <div class="sr"><span>SIZE</span>${st.type==='l'?`<div class="mm"><input class="inp" id="lw" inputmode="numeric" value="${esc(st.lw)}" aria-label="가로 mm">×<input class="inp" id="lh" inputmode="numeric" value="${esc(st.lh)}" aria-label="세로 mm">mm</div>`:seg('rw',[[57,'57mm'],[80,'80mm']],st.rw)}</div>
+ <div class="sr"><span>DPI</span>${seg('dpi',[[203,'203'],[300,'300']],st.dpi)}</div>
+ <p class="hint" id="pa"></p>
  <div class="dash"></div><h2>BACKUP</h2><div class="bar"><button class="btn sm" id="ex" type="button">EXPORT</button><label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer">IMPORT<input type="file" id="im" accept="application/json,.json" hidden></label><button class="btn sm" id="ca" type="button">CLEAR ALL</button></div>
  <div id="msg"></div><textarea class="inp" id="bx" hidden readonly></textarea>`;
- bindSeg(()=>{});
+ const pa=()=>{const[w,h]=dims();$('#pa').textContent=st.type==='l'?`PRINT 영역: ${w/8} × ${h/8} mm (가로 20~100, 세로 20~300)`:`PRINT 영역: 너비 ${w/8}mm · 길이 자동. 용지 ${st.rw}mm`};pa();
+ bindSeg(k=>{if(k==='type')vSet();else pa()});
+ ['lw','lh'].forEach(k=>{const i=$('#'+k);if(i)i.oninput=()=>{st[k]=i.value.replace(/\D/g,'');save();pa()}});
  $('#ex').onclick=async()=>{const data=JSON.stringify(S,null,1);const ok=await saveBlob(new Blob([data],{type:'application/json'}),`receipts-backup-${today()}.json`);if(!ok){const t=$('#bx');t.hidden=false;t.value=data;t.select();$('#msg').textContent='파일 저장이 막혀 있어 내용을 표시했습니다. 복사해 보관하세요.'}};
  $('#im').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.books))throw 0;S=Object.assign(structuredClone(D),d);save();$('#msg').textContent=`불러왔습니다. 책 ${S.books.length}권.`}catch(_){$('#msg').textContent='백업 파일을 읽지 못했습니다.'}};
  $('#ca').onclick=()=>{const t=$('#ca');if(t.dataset.ok){S=structuredClone(D);save();$('#msg').textContent='모든 기록을 지웠습니다.';t.textContent='CLEAR ALL';delete t.dataset.ok}else{t.dataset.ok=1;t.textContent='한 번 더 누르면 모두 삭제됩니다'}};
