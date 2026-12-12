@@ -112,12 +112,41 @@ export function engine(ctx, W, dry) {
   };
 
   // 장식용 바코드 (seed가 같으면 같은 모양)
-  L.barcode = seed => {
+  // digits를 주면 바코드 아래에 숫자를 띄어 쓴다 (예: 2 0 2 6 1 2 1 2)
+  L.barcode = (seed, digits = '') => {
     let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     L.y += 10; let x = L.x0 + 20; const end = L.x1 - 20;
     while (x < end) { h = (h * 1103515245 + 12345) >>> 0; const w = 1 + (h >>> 16) % 4; if (!dry) ctx.fillRect(x, L.y, w * 1.5, 50); x += w * 1.5 + 1 + ((h >>> 8) % 3); }
     L.y += 60;
+    if (digits) { L.y -= 4; L.text(String(digits).split('').join(' '), { align: 'center', size: 14 }); }
   };
+
+  /* ---------- 플래너 영수증 형식 부품 ---------- */
+  // 크게 쓰는 제목 (여러 줄)
+  L.title = (lines, size = 34) => { lines.forEach(t => { font(size, true); const w = ctx.measureText(t).width; put(t, (W - w) / 2, L.y + size, true); put(t, (W - w) / 2 + 1, L.y + size, true); L.y += Math.round(size * 1.08); }); L.y += 4; };
+  // 크게 쓰는 합계 줄
+  L.total = (a, b) => L.row(a, b, { size: 24, bold: true });
+  // 이름 · 가운데 칸 · 값 (예: 1 x 라떼   CAFE   5,000). 가운데 칸은 값 칸 왼쪽에 맞춘다
+  L.row3 = (a, mid, b) => {
+    const base = F, lh = Math.round(base * 1.36), full = L.x1 - L.x0; let sz = base, aw, mw, bw, vw;
+    for (;;) {
+      font(sz); aw = ctx.measureText(a).width; mw = mid ? ctx.measureText(mid).width : 0; bw = ctx.measureText(b).width;
+      vw = Math.max(bw, ctx.measureText('000,000').width);
+      if (aw + 10 + (mid ? mw + 12 : 0) + vw <= full || sz <= 13) break; sz--;
+    }
+    const y = L.y + base - Math.round((base - sz) / 2);
+    put(a, L.x0, y); if (mid) put(mid, L.x1 - vw - 12 - mw, y); put(b, L.x1 - bw, y); L.y += lh;
+  };
+  // 이름 + 오른쪽 체크칸
+  L.checkR = (a, line) => {
+    font(F); const s = 15, lh = Math.round(F * 1.36);
+    if (line) { if (!dry) ctx.fillRect(L.x0 + ctx.measureText(a).width + 6, L.y + F + 2, L.x1 - L.x0 - ctx.measureText(a).width - s - 22, 2); }
+    put(a, L.x0, L.y + F);
+    if (!dry) { ctx.lineWidth = 2; ctx.strokeRect(L.x1 - s - 1, L.y + 5, s, s); }
+    L.y += lh;
+  };
+  // 맨 아래 문구 (가운데, 작은 글자)
+  L.foot = lines => { L.gap(6); lines.forEach(t => L.text(t, { align: 'center', size: 15 })); };
   return L;
 }
 

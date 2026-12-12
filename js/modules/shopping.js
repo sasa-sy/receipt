@@ -1,22 +1,33 @@
 // SHOPPING: 체크칸이 있는 장보기 영수증
 import { S, save } from '../store.js';
-import { $, app, esc, today, ymd } from '../util.js';
+import { $, app, esc, today, ymd, dow, pick } from '../util.js';
 import { render } from '../engine.js';
 import { seg, bindSeg, pvBlock, bindPreview, later, confirm2 } from '../ui.js';
 
 const newItem = () => ({ name: '', qty: 1 });
 
+// 맨 아래 문구 (날짜마다 하나가 정해짐)
+const SHOP_FOOT = [
+  ['CHECK TWICE, BUY ONCE.', 'SEE YOU AT THE COUNTER'],
+  ["DON'T FORGET THE BAGS.", "THAT'S A WRAP"],
+  ['ONLY WHAT YOU NEED.', 'MAYBE ONE SNACK.'],
+  ['NO IMPULSE BUYS', 'WERE HARMED TODAY.'],
+  ['LIST IN HAND,', 'CART UNDER CONTROL.'],
+];
+
 function buildShop(sh) {
   return L => {
-    const items = sh.items.filter(i => i.name.trim());
-    L.text('SHOPPING LIST', { align: 'center', bold: true, size: 24 });
-    L.text(ymd(sh.date || today()), { align: 'center' });
-    if (sh.where) L.text('@ ' + sh.where, { align: 'center' });
-    L.dash();
-    items.forEach(i => { const q = +i.qty || 1; L.check(i.name, q > 1 ? 'x' + q : ''); });
-    for (let i = 0; i < (+sh.blank || 0); i++) L.check('', '', true);
-    L.rule(); L.row('ITEMS', String(items.length), { bold: true });
-    L.barcode(sh.date + items.length);
+    const items = sh.items.filter(i => i.name.trim()), date = sh.date || today();
+    L.title(['SHOPPING', 'LIST']); L.text('BRANCH: ' + (sh.where || 'MARKET'), { align: 'center' }); L.rule();
+    L.row('CASHIER', 'YOU'); L.row('RECEIPT #', date.slice(5, 7) + date.slice(8, 10)); L.row('DATE: ' + date.replace(/-/g, '.'), dow(date)); L.dash();
+    L.text('TO BUY', { size: 15 });
+    items.forEach(i => L.checkR(`${+i.qty || 1} x ${i.name}`));
+    for (let i = 0; i < (+sh.blank || 0); i++) L.checkR('_ x', true);
+    if (!items.length && !+sh.blank) L.text('NOTHING TO BUY');
+    L.dash(); L.row('SUBTOTAL ITEMS', String(items.length)); L.row('QUANTITY', String(items.reduce((t, i) => t + (+i.qty || 1), 0))); L.rule();
+    L.total('TOTAL', '0%'); L.row('PAID WITH', 'PATIENCE'); L.dash();
+    L.barcode(date + items.length, date.replace(/-/g, ''));
+    L.foot(pick(SHOP_FOOT, date));
   };
 }
 

@@ -1,6 +1,6 @@
 // READING: 읽는 동안의 LIBRARY CARD, 다 읽은 뒤의 READING RECEIPT
 import { S, save } from '../store.js';
-import { $, app, esc, today, ymd } from '../util.js';
+import { $, app, esc, today, ymd, dow, pick } from '../util.js';
 import { dims, measure, render } from '../engine.js';
 import { seg, bindSeg, pvBlock, bindPreview, later, confirm2 } from '../ui.js';
 
@@ -27,17 +27,36 @@ function buildCard(b, n = slots) {
   };
 }
 
+// 맨 아래 문구 (책마다 하나가 정해짐)
+const READ_FOOT = [
+  ['NO REFUNDS ON TIME SPENT READING.', "THAT'S A WRAP"],
+  ['THE BOOK ENDS.', 'THE THOUGHTS STAY.'],
+  ['BOOKMARK REMOVED.', 'STORY KEPT.'],
+  ['ONE MORE CHAPTER', 'WAS NEVER JUST ONE.'],
+  ['SHELVE THE BOOK,', 'KEEP THE PAGES.'],
+  ['PAGES TURNED: ALL.', 'SEE YOU IN THE NEXT BOOK.'],
+  ['READ RECEIPT CONFIRMED.', 'THANK YOU FOR READING'],
+  ['NO LATE FEES.', 'TAKE YOUR TIME NEXT TIME.'],
+];
+const days = (a, b) => { if (!a || !b) return 0; const t = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }; return Math.round((t(b) - t(a)) / 864e5) + 1; };
+
 function buildReceipt(b) {
   const u = UNIT[b.unit || 'pages'], marks = [...(b.marks || [])].sort((x, y) => x - y);
+  const date = b.finish || today(), d = days(b.start, b.finish);
   return L => {
-    L.text('READING RECEIPT', { align: 'center', bold: true, size: 24 }); L.text('No. ' + no4(b.no), { align: 'center' }); L.dash();
+    L.title(['READING', 'RECEIPT']); L.text('BRANCH: BOOKSHELF', { align: 'center' });
+    L.text(`OPEN ${ymd(b.start) || '__.__.__'} - ${ymd(b.finish) || '__.__.__'}`, { align: 'center' }); L.rule();
+    L.row('CASHIER', 'YOU'); L.row('RECEIPT #', no4(b.no)); L.row('DATE: ' + date.replace(/-/g, '.'), dow(date)); L.dash();
     L.row('TITLE', b.title || ''); L.row('AUTHOR', b.author || ''); L.row('PUBLISHER', b.pub || '');
-    L.row('START', ymd(b.start)); L.row('FINISH', ymd(b.finish));
     L.stars('RATING', b.rating || 0, 16); L.dash();
-    L.text('MARKED', { bold: true });
-    marks.forEach(p => L.row(u[2] + p, b.length ? Math.round(p / b.length * 100) + '%' : ''));
-    if (!marks.length) L.text('-');
-    L.rule(); L.row('ITEMS', String(marks.length)); L.row('TOTAL', b.length ? `${b.length} ${u[0]}` : '', { bold: true }); L.barcode(b.id);
+    L.text('MARKED', { size: 15 });
+    marks.forEach(p => L.row('1 x ' + u[2] + p, b.length ? Math.round(p / b.length * 100) + '%' : ''));
+    if (!marks.length) L.text('NO MARKS');
+    L.dash(); L.row('SUBTOTAL MARKED', String(marks.length)); L.rule();
+    L.total('TOTAL', b.length ? `${b.length} ${u[0]}` : '-');
+    L.row('PAID WITH', 'TIME'); L.row('AMOUNT', d ? `${d} DAY${d > 1 ? 'S' : ''}` : '-'); L.dash();
+    L.barcode(b.id, (b.finish || date).replace(/-/g, ''));
+    L.foot(pick(READ_FOOT, b.id));
   };
 }
 
