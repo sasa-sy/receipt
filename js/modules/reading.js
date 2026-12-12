@@ -38,24 +38,26 @@ const READ_FOOT = [
   ['READ RECEIPT CONFIRMED.', 'THANK YOU FOR READING'],
   ['NO LATE FEES.', 'TAKE YOUR TIME NEXT TIME.'],
 ];
+// 표시한 쪽을 [쪽, 개수]로 묶기 (같은 쪽에 인용구가 여러 개일 수 있음)
+const grouped = marks => { const m = new Map(); [...marks].sort((x, y) => x - y).forEach(p => m.set(p, (m.get(p) || 0) + 1)); return [...m]; };
 const days = (a, b) => { if (!a || !b) return 0; const t = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }; return Math.round((t(b) - t(a)) / 864e5) + 1; };
 
 function buildReceipt(b) {
-  const u = UNIT[b.unit || 'pages'], marks = [...(b.marks || [])].sort((x, y) => x - y);
-  const date = b.finish || today(), d = days(b.start, b.finish);
+  const u = UNIT[b.unit || 'pages'], marks = b.marks || [], g = grouped(marks);
+  const d = days(b.start, b.finish), printed = today();
   return L => {
     L.title(['READING', 'RECEIPT']); L.text('BRANCH: BOOKSHELF', { align: 'center' });
-    L.text(`OPEN ${ymd(b.start) || '__.__.__'} - ${ymd(b.finish) || '__.__.__'}`, { align: 'center' }); L.rule();
-    L.row('CASHIER', 'YOU'); L.row('RECEIPT #', no4(b.no)); L.row('DATE: ' + date.replace(/-/g, '.'), dow(date)); L.dash();
-    L.row('TITLE', b.title || ''); L.row('AUTHOR', b.author || ''); L.row('PUBLISHER', b.pub || '');
+    L.text('OPEN 00:00 - 24:00 (24H)', { align: 'center' }); L.rule();
+    L.row('RECEIPT #', no4(b.no)); L.row('TITLE', b.title || ''); L.row('AUTHOR', b.author || ''); L.row('PUBLISHER', b.pub || '');
+    L.row('START', ymd(b.start)); L.row('FINISH', ymd(b.finish));
     L.stars('RATING', b.rating || 0, 16); L.dash();
     L.text('MARKED', { size: 15 });
-    marks.forEach(p => L.row('1 x ' + u[2] + p, b.length ? Math.round(p / b.length * 100) + '%' : ''));
-    if (!marks.length) L.text('NO MARKS');
+    g.forEach(([p, n]) => L.row(`${n} x ${u[2]}${p}`, b.length ? Math.round(p / b.length * 100) + '%' : ''));
+    if (!g.length) L.text('NO MARKS');
     L.dash(); L.row('SUBTOTAL MARKED', String(marks.length)); L.rule();
     L.total('TOTAL', b.length ? `${b.length} ${u[0]}` : '-');
-    L.row('PAID WITH', 'TIME'); L.row('AMOUNT', d ? `${d} DAY${d > 1 ? 'S' : ''}` : '-'); L.dash();
-    L.barcode(b.id, (b.finish || date).replace(/-/g, ''));
+    L.row('AMOUNT', d ? `${d} DAY${d > 1 ? 'S' : ''}` : '-'); L.dash();
+    L.barcode(b.id, printed.replace(/-/g, ''));
     L.foot(pick(READ_FOOT, b.id));
   };
 }
@@ -107,7 +109,8 @@ function vBook() {
   </div>
   <div class="opt" style="margin-top:14px">RATING<div class="stars">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-r="${i}" aria-label="${i}점">${i <= b.rating ? '★' : '☆'}</button>`).join('')}</div></div>
   <div class="opt" style="margin-top:14px">MARKED ${esc(u[0])}<div class="bar"><span>${esc(u[2])}</span><input class="inp" id="mk" inputmode="numeric" style="width:100px" placeholder="87"><button class="btn sm" id="mka" type="button">ADD</button></div>
-  <div class="chips">${[...b.marks].sort((x, y) => x - y).map(p => `<span class="chip">${esc(u[2])}${p}<button type="button" data-del="${p}" aria-label="${p} 삭제">×</button></span>`).join('')}</div></div>
+  <div class="chips">${grouped(b.marks).map(([p, n]) => `<span class="chip">${esc(u[2])}${p}${n > 1 ? ` <b>×${n}</b>` : ''}<button type="button" data-del="${p}" aria-label="${p} 하나 삭제">−</button></span>`).join('')}</div>
+  <p class="hint">같은 쪽을 다시 추가하면 개수가 늘어납니다. − 를 누르면 하나씩 줄어듭니다.</p></div>
   <div class="dash"></div>
   <div class="sr"><span>PRINT</span>${seg('mode', [['card', 'CARD'], ['receipt', 'RECEIPT']], mode)}</div>
   ${mode === 'card' ? `<div class="sr"><span>SLOTS</span>${seg('slots', [[5, '5'], [10, '10'], [20, '20']], slots)}</div><div class="sr"><span>COLS</span>${seg('cols', [[1, '1'], [2, '2']], cols)}</div>` : ''}
@@ -131,9 +134,9 @@ function vBook() {
   });
   app().querySelectorAll('[data-r]').forEach(s => s.onclick = () => { const r = +s.dataset.r; b.rating = b.rating === r ? 0 : r; save(); vBook(); });
 
-  const addMk = () => { const v = parseInt($('#mk').value, 10); if (v > 0 && !b.marks.includes(v)) { b.marks.push(v); save(); } vBook(); $('#mk').focus(); };
+  const addMk = () => { const v = parseInt($('#mk').value, 10); if (v > 0) { b.marks.push(v); save(); } vBook(); $('#mk').focus(); };
   $('#mka').onclick = addMk; $('#mk').onkeydown = e => { if (e.key === 'Enter') addMk(); };
-  app().querySelectorAll('[data-del]').forEach(x => x.onclick = () => { b.marks = b.marks.filter(p => p !== +x.dataset.del); save(); vBook(); });
+  app().querySelectorAll('[data-del]').forEach(x => x.onclick = () => { const i = b.marks.indexOf(+x.dataset.del); if (i > -1) b.marks.splice(i, 1); save(); vBook(); });
 
   bindSeg((k, v) => {
     if (k === 'mode') { mode = v; return vBook(); }

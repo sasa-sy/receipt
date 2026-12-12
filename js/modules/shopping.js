@@ -19,14 +19,13 @@ function buildShop(sh) {
   return L => {
     const items = sh.items.filter(i => i.name.trim()), date = sh.date || today();
     L.title(['SHOPPING', 'LIST']); L.text('BRANCH: ' + (sh.where || 'MARKET'), { align: 'center' }); L.rule();
-    L.row('CASHIER', 'YOU'); L.row('RECEIPT #', date.slice(5, 7) + date.slice(8, 10)); L.row('DATE: ' + date.replace(/-/g, '.'), dow(date)); L.dash();
+    L.row('STAFF', '# YOU'); L.row('DATE: ' + date.replace(/-/g, '. ') + '.', dow(date)); L.dash();
     L.text('TO BUY', { size: 15 });
-    items.forEach(i => L.checkR(`${+i.qty || 1} x ${i.name}`));
-    for (let i = 0; i < (+sh.blank || 0); i++) L.checkR('_ x', true);
+    items.forEach(i => L.check(`${+i.qty || 1} x ${i.name}`, ''));
+    for (let i = 0; i < (+sh.blank || 0); i++) L.check('', '', true);
     if (!items.length && !+sh.blank) L.text('NOTHING TO BUY');
-    L.dash(); L.row('SUBTOTAL ITEMS', String(items.length)); L.row('QUANTITY', String(items.reduce((t, i) => t + (+i.qty || 1), 0))); L.rule();
-    L.total('TOTAL', '0%'); L.row('PAID WITH', 'PATIENCE'); L.dash();
-    L.barcode(date + items.length, date.replace(/-/g, ''));
+    L.dash(); L.row('ITEMS', String(items.length), { bold: true });
+    L.barcode(date + items.length, today().replace(/-/g, ''));
     L.foot(pick(SHOP_FOOT, date));
   };
 }
