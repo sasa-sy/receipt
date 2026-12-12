@@ -8,7 +8,7 @@
 - SHOPPING: 체크칸이 있는 장보기 목록 (금액 없음)
 - 출력 설정: 각 미리보기 위 톱니바퀴 또는 SETTINGS. 영수증지 57·80mm / 라벨 가로×세로 직접 입력, 203·300 DPI
 - SETTINGS: 출력 설정, 백업
-- 가계부는 별도 앱: https://devgyk0905-sudo.github.io/ledger/
+- 가계부는 별도 앱: https://sasa-sy.github.io/ledger/
 - 데이터는 기기 브라우저(localStorage)에만 저장
 
 ## 파일 구조
