@@ -32,8 +32,8 @@ export function bindPrint(box, onChange = () => {}) {
   const area = () => {
     const [w, h] = dims();
     box.querySelector('.pa').textContent = st.type === 'l'
-      ? `PRINT 영역: ${w / 8} × ${h / 8} mm · 위 여백 5mm (가로 20~100, 세로 20~300)`
-      : `PRINT 영역: 너비 ${w / 8}mm · 길이 자동 · 위 여백 20mm`;
+      ? `PRINT 영역: ${w / 8} × ${h / 8} mm (가로 20~100, 세로 20~300)`
+      : `PRINT 영역: 너비 ${w / 8}mm · 길이 자동`;
   };
   box.querySelectorAll('[data-seg]').forEach(g => g.querySelectorAll('button').forEach(btn => btn.onclick = () => {
     const k = g.dataset.seg, v = btn.dataset.val;
