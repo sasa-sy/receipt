@@ -21,7 +21,7 @@ nav.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.v));
 go(MODULES[0].id);
 
 // 글꼴을 받은 뒤 미리보기를 다시 그린다
-Promise.all(['22px DM', '22px G11', '22px G11B'].map(f => document.fonts.load(f, '가A')))
+Promise.all(['18px DM', '18px G11', '18px G11B'].map(f => document.fonts.load(f, '가A')))
   .finally(() => current?.redraw?.());
 
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.claude) {

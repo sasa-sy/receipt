@@ -13,9 +13,9 @@ function buildCard(b, n = slots) {
   const u = UNIT[b.unit || 'pages'];
   return L => {
     L.text('LIBRARY CARD', { align: 'center', bold: true }); L.rule();
-    L.box([`TITLE / ${b.title || ''}`, `AUTHOR / ${b.author || ''}`, `PUB / ${b.pub || ''}`, `LENGTH / ${b.length ? b.length + ' ' + u[1] : ''}`]);
-    L.row(`OUT ${ymd(b.start) || '__.__.__'}`, 'IN __.__.__'); L.gap(4);
-    L.stars('RATING', 0, 22); L.dash();
+    L.box([['TITLE /', b.title || ''], ['AUTHOR /', b.author || ''], ['PUB /', b.pub || ''], ['LENGTH /', b.length ? b.length + ' ' + u[1] : '']]);
+    L.row(`OUT ${ymd(b.start) || '__.__.__'}`, 'IN __.__.__', { size: 15 }); L.gap(6);
+    L.stars('RATING', 0, 16, 15); L.dash();
     L.blanks(n, cols, u[2]); L.rule(); L.stamp('RETURNED');
   };
 }
@@ -23,10 +23,10 @@ function buildCard(b, n = slots) {
 function buildReceipt(b) {
   const u = UNIT[b.unit || 'pages'], marks = [...(b.marks || [])].sort((x, y) => x - y);
   return L => {
-    L.text('READING RECEIPT', { align: 'center', bold: true, size: 28 }); L.text('No. ' + no4(b.no), { align: 'center' }); L.dash();
+    L.text('READING RECEIPT', { align: 'center', bold: true, size: 24 }); L.text('No. ' + no4(b.no), { align: 'center' }); L.dash();
     L.row('TITLE', b.title || ''); L.row('AUTHOR', b.author || ''); L.row('PUBLISHER', b.pub || '');
     L.row('START', ymd(b.start)); L.row('FINISH', ymd(b.finish));
-    L.stars('RATING', b.rating || 0, 20); L.dash();
+    L.stars('RATING', b.rating || 0, 16); L.dash();
     L.text('MARKED', { bold: true });
     marks.forEach(p => L.row(u[2] + p, b.length ? Math.round(p / b.length * 100) + '%' : ''));
     if (!marks.length) L.text('-');

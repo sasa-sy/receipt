@@ -3,7 +3,7 @@
 import { S } from './store.js';
 import { $, clamp } from './util.js';
 
-export const F = 22, LH = 30, M = 16;
+export const F = 18, LH = 26, M = 16;
 
 // 출력 크기 [너비px, 높이px] — 높이 0이면 길이 자동(영수증지)
 export const dims = () => {
@@ -41,7 +41,7 @@ export function engine(ctx, W, dry) {
   L.row = (a, b, o = {}) => {
     const base = o.size || F, lh = Math.round(base * 1.36), full = L.x1 - L.x0;
     let sz = base, aw, bw;
-    for (;;) { font(sz, o.bold); aw = ctx.measureText(a).width; bw = ctx.measureText(b).width; if (aw + 10 + bw <= full || sz <= 14) break; sz--; }
+    for (;;) { font(sz, o.bold); aw = ctx.measureText(a).width; bw = ctx.measureText(b).width; if (aw + 10 + bw <= full || sz <= 13) break; sz--; }
     const dy = Math.round((base - sz) / 2);
     put(a, L.x0, L.y + base - dy, o.bold);
     const lines = aw + 10 + bw <= full ? [b] : wrap(b, Math.max(40, full - aw - 10));
@@ -58,19 +58,19 @@ export function engine(ctx, W, dry) {
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; ctx.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); }
     ctx.closePath(); if (fill) ctx.fill(); else { ctx.lineWidth = 2; ctx.stroke(); }
   };
-  // 별점 n개 채움 (5개 중)
-  L.stars = (label, n, size) => {
-    const r = size / 2; font(F);
-    put(label, L.x0, L.y + F + (size > F ? (size - F) / 2 : 0));
+  // 별점 n개 채움 (5개 중). fs = 이름 글자 크기
+  L.stars = (label, n, size, fs = F) => {
+    const r = size / 2, h = Math.max(size, fs); font(fs);
+    put(label, L.x0, L.y + (h + fs) / 2 - 2);
     let x = L.x1 - r;
-    for (let i = 4; i >= 0; i--) { star(x, L.y + Math.max(size, F) / 2 + 6, r, i < n); x -= size + 6; }
-    L.y += Math.max(size, F) + 14;
+    for (let i = 4; i >= 0; i--) { star(x, L.y + h / 2, r, i < n); x -= size + 5; }
+    L.y += h + 10;
   };
 
-  // 테두리 상자 안에 여러 줄
+  // 테두리 상자 안에 여러 줄. 줄이 [이름, 값]이면 이름 왼쪽 · 값 오른쪽
   L.box = lines => {
     const top = L.y; L.y += 10; const x0 = L.x0; L.x0 += 12; L.x1 -= 12;
-    lines.forEach(t => L.text(t));
+    lines.forEach(t => Array.isArray(t) ? L.row(t[0], t[1]) : L.text(t));
     L.x0 = x0; L.x1 += 12; L.y += 6;
     if (!dry) { ctx.lineWidth = 2; ctx.strokeRect(L.x0 + 1, top + 1, L.x1 - L.x0 - 2, L.y - top - 2); }
     L.y += 10;
@@ -88,7 +88,7 @@ export function engine(ctx, W, dry) {
 
   // 도장 칸
   L.stamp = label => {
-    font(F); const lw = ctx.measureText(label).width, bw = Math.min(170, L.x1 - L.x0 - lw - 14), bh = Math.round(bw * .65);
+    font(F); const lw = ctx.measureText(label).width, bw = Math.min(150, L.x1 - L.x0 - lw - 14), bh = Math.round(bw * .65);
     put(label, L.x0, L.y + F);
     if (!dry) { ctx.lineWidth = 2; ctx.strokeRect(L.x1 - bw, L.y, bw, bh); }
     L.y += bh + 6;
@@ -96,8 +96,8 @@ export function engine(ctx, W, dry) {
 
   // 체크칸 + 이름/값. blank=true면 체크칸 + 밑줄
   L.check = (name, right, blank) => {
-    font(F); const s = 18, lh = Math.round(F * 1.36);
-    if (!dry) { ctx.lineWidth = 2; ctx.strokeRect(L.x0 + 1, L.y + 6, s, s); }
+    font(F); const s = 15, lh = Math.round(F * 1.36);
+    if (!dry) { ctx.lineWidth = 2; ctx.strokeRect(L.x0 + 1, L.y + 5, s, s); }
     const x0 = L.x0; L.x0 += s + 10;
     if (blank) { if (!dry) ctx.fillRect(L.x0, L.y + F + 2, L.x1 - L.x0, 2); L.y += lh + 6; }
     else L.row(name, right);

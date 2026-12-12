@@ -9,7 +9,7 @@ const newItem = () => ({ name: '', qty: 1, price: '' });
 function buildShop(sh) {
   return L => {
     const items = sh.items.filter(i => i.name.trim());
-    L.text('SHOPPING LIST', { align: 'center', bold: true, size: 28 });
+    L.text('SHOPPING LIST', { align: 'center', bold: true, size: 24 });
     L.text(ymd(sh.date || today()), { align: 'center' });
     if (sh.where) L.text('@ ' + sh.where, { align: 'center' });
     L.dash();
