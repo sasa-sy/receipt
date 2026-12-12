@@ -67,3 +67,5 @@ textarea.inp{min-height:120px;border:1.5px solid var(--ink);padding:8px;font-siz
 .cd.o{color:#b5b5b5;border-color:#eee}
 .cd.t{border:2px solid var(--ink)}
 .cd.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.back{display:inline-flex;align-items:center;min-height:32px;font-size:13px;color:#6b6b6b;text-decoration:none;letter-spacing:.04em;-webkit-tap-highlight-color:transparent}
+.back:active,.back:hover{color:#111}

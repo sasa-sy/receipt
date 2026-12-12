@@ -27,3 +27,14 @@ Promise.all(['18px DM', '18px G11', '18px G11B'].map(f => document.fonts.load(f,
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.claude) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+
+// 첫 화면(SASA WORKS)으로 돌아가기: 화면 왼쪽 끝에서 오른쪽으로 밀기
+(() => {
+  let sx = null, sy = 0;
+  addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX < 32 && !document.querySelector('dialog[open]') ? t.clientX : null; sy = t.clientY; }, { passive: true });
+  addEventListener('touchend', e => {
+    if (sx === null) return; const t = e.changedTouches[0];
+    if (t.clientX - sx > 70 && Math.abs(t.clientY - sy) < 50) location.href = '/';
+    sx = null;
+  }, { passive: true });
+})();
