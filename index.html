@@ -64,6 +64,7 @@ label.f input,label.f select,.inp{font-size:16px;color:var(--ink);border:0;borde
 .chip button{border:0;background:none;cursor:pointer;width:28px;height:28px;font-size:16px}
 .srow{display:grid;grid-template-columns:minmax(0,1fr) 56px 96px 36px;gap:8px;align-items:end;margin-bottom:8px}
 .srow button{height:36px;border:0;background:none;cursor:pointer;font-size:18px}
+.nob{background:none;border:0;padding:4px 0;cursor:pointer;font:inherit;font-size:13px;text-decoration:underline dotted}
 .pv{display:grid;gap:10px;justify-items:center;margin-top:8px}
 .pv img{width:100%;max-width:300px;border:1px solid #ccc;image-rendering:pixelated;background:#fff}
 #warn{color:#b00;font-size:13px;text-align:center}
@@ -157,12 +158,12 @@ function vRead(){
  const bs=[...S.books].sort((a,b)=>(a.finish?1:0)-(b.finish?1:0)||b.no-a.no);
  app.innerHTML=`<div class="bar" style="justify-content:space-between"><h2 style="margin:0">BOOKS · ${bs.length}</h2><button class="btn pri" id="add" type="button">+ ADD BOOK</button></div><div class="dash"></div>
  ${bs.length?`<ul class="lst">${bs.map(b=>`<li><button type="button" data-id="${b.id}"><span>${esc(b.title||'(제목 없음)')}</span><small>${esc(b.author||'')}${b.author?' · ':''}${b.finish?'DONE '+ymd(b.finish):'READING'} · ${(b.marks||[]).length} MARKED</small></button></li>`).join('')}</ul>`:'<p class="hint">책을 추가하면 라이브러리 카드와 독서 영수증을 출력할 수 있습니다.</p>'}`;
- $('#add').onclick=()=>{S.seq++;cur={id:Date.now().toString(36),no:S.seq,title:'',author:'',pub:'',length:'',unit:'pages',start:today(),finish:'',rating:0,marks:[]};S.books.push(cur);save();mode='card';vBook()};
+ $('#add').onclick=()=>{const last=S.books[S.books.length-1];const no=(last?+last.no||0:0)+1;S.seq=no;cur={id:Date.now().toString(36),no,title:'',author:'',pub:'',length:'',unit:'pages',start:today(),finish:'',rating:0,marks:[]};S.books.push(cur);save();mode='card';vBook()};
  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{cur=S.books.find(x=>x.id===b.dataset.id);mode=cur.finish?'receipt':'card';vBook()});
 }
 function vBook(){
  const b=cur,u=UNIT[b.unit||'pages'];
- app.innerHTML=`<div class="bar" style="justify-content:space-between"><button class="btn sm" id="back" type="button">← BOOKS</button><span class="hint">No. ${String(b.no).padStart(4,'0')}</span></div><div class="dash"></div>
+ app.innerHTML=`<div class="bar" style="justify-content:space-between"><button class="btn sm" id="back" type="button">← BOOKS</button><span id="nob"><button type="button" class="nob hint" id="no" aria-label="번호 수정">No. ${String(b.no).padStart(4,'0')}</button></span></div><div class="dash"></div>
  <div class="g2">
  <label class="f f-wide">TITLE<input data-k="title" value="${esc(b.title)}" autocomplete="off"></label>
  <label class="f">AUTHOR<input data-k="author" value="${esc(b.author)}"></label>
@@ -181,6 +182,9 @@ function vBook(){
  ${pvBlock()}
  <div class="dash"></div><button class="btn sm" id="delb" type="button">DELETE BOOK</button>`;
  $('#back').onclick=()=>{cur=null;vRead()};
+ $('#no').onclick=()=>{const w=$('#nob');w.innerHTML=`<span class="hint">No. </span><input class="inp" id="noi" inputmode="numeric" value="${b.no}" style="width:72px;font-size:16px;padding:2px 0;text-align:right">`;const i=$('#noi');i.focus();i.select();
+  const done=()=>{const v=parseInt(i.value,10);if(v>0){b.no=v;save()}w.innerHTML=`<button type="button" class="nob hint" id="no" aria-label="번호 수정">No. ${String(b.no).padStart(4,'0')}</button>`;vBook()};
+  i.onkeydown=e=>{if(e.key==='Enter')i.blur();if(e.key==='Escape'){i.value=b.no;i.blur()}};i.onblur=done};
  app.querySelectorAll('[data-k]').forEach(i=>i.oninput=i.onchange=()=>{b[i.dataset.k]=i.dataset.k==='length'?i.value.replace(/\D/g,''):i.value;save();if(i.dataset.k==='unit')vBook();else redraw()});
  app.querySelectorAll('[data-r]').forEach(s=>s.onclick=()=>{const r=+s.dataset.r;b.rating=b.rating===r?0:r;save();vBook()});
  const addMk=()=>{const v=parseInt($('#mk').value,10);if(v>0&&!b.marks.includes(v)){b.marks.push(v);save()}vBook();$('#mk').focus()};
