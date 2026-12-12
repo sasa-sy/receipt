@@ -3,7 +3,7 @@
 import { S } from './store.js';
 import { $, clamp } from './util.js';
 
-export const F = 18, LH = 26, M = 16;
+export const F = 18, LH = 26, M = 16, TOP = 40; // TOP: 맨 위 여백 (약 5mm)
 
 // 출력 크기 [너비px, 높이px] — 높이 0이면 길이 자동(영수증지)
 export const dims = () => {
@@ -14,7 +14,7 @@ export const dims = () => {
 
 // 그리기 도구 모음. dry=true면 높이 계산만 한다
 export function engine(ctx, W, dry) {
-  const L = { y: M, x0: M, x1: W - M };
+  const L = { y: TOP, x0: M, x1: W - M };
   const font = (sz, b) => ctx.font = `${sz}px DM, ${b ? 'G11B' : 'G11'}, monospace`;
   const put = (t, x, y, b) => { if (dry) return; ctx.fillText(t, x, y); if (b) ctx.fillText(t, x + 1, y); };
   const wrap = (t, w) => {
