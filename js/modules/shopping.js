@@ -15,9 +15,7 @@ function buildShop(sh) {
     L.dash();
     items.forEach(i => { const q = +i.qty || 1, p = +i.price || 0; L.check(i.name, (q > 1 ? 'x' + q + ' ' : '') + (p ? (p * q).toLocaleString('ko-KR') : '')); });
     for (let i = 0; i < (+sh.blank || 0); i++) L.check('', '', true);
-    L.rule(); L.row('ITEMS', String(items.length));
-    const t = items.reduce((s, i) => s + (+i.price || 0) * (+i.qty || 1), 0);
-    if (t) L.row('TOTAL', 'KRW ' + t.toLocaleString('ko-KR'), { bold: true });
+    L.rule(); L.row('ITEMS', String(items.length), { bold: true });
     L.barcode(sh.date + items.length);
   };
 }

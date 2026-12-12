@@ -48,3 +48,6 @@ label.f input,label.f select,.inp{font-size:16px;color:var(--ink);border:0;borde
 #msg{min-height:20px;font-size:13px;color:var(--mute);text-align:center}
 h2{font-size:18px;font-weight:400;margin:0 0 12px;letter-spacing:.03em}
 textarea.inp{min-height:120px;border:1.5px solid var(--ink);padding:8px;font-size:13px}
+.lst .meta{display:flex;min-width:0;white-space:nowrap}
+.lst .au{overflow:hidden;text-overflow:ellipsis;min-width:2em}
+.lst .nw{flex:none}

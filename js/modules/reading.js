@@ -7,6 +7,13 @@ import { seg, bindSeg, pvBlock, bindPng, later, confirm2 } from '../ui.js';
 const UNIT = { pages: ['PAGES', 'p', 'p.'], episodes: ['EPISODES', 'ep', 'ep.'], vols: ['VOLS', 'vol', 'vol.'] };
 let cur = null, mode = 'card', slots = 10, cols = 2;
 const no4 = n => String(n).padStart(4, '0');
+// 목록용 기간: 26.12.05–12.10 (같은 해면 끝 날짜의 연도 생략), 읽는 중이면 26.12.11–READING
+const period = b => {
+  const st = ymd(b.start) || '__.__.__';
+  if (!b.finish) return st + '–READING';
+  const fi = ymd(b.finish);
+  return st + '–' + (b.start && b.start.slice(0, 4) === b.finish.slice(0, 4) ? fi.slice(3) : fi);
+};
 
 /* ---------- 출력 레이아웃 ---------- */
 function buildCard(b, n = slots) {
@@ -50,7 +57,7 @@ function redraw() {
 function vList() {
   const bs = [...S.books].sort((a, b) => (a.finish ? 1 : 0) - (b.finish ? 1 : 0) || b.no - a.no);
   app().innerHTML = `<div class="bar" style="justify-content:space-between"><h2 style="margin:0">BOOKS · ${bs.length}</h2><button class="btn pri" id="add" type="button">+ ADD BOOK</button></div><div class="dash"></div>
-  ${bs.length ? `<ul class="lst">${bs.map(b => `<li><button type="button" data-id="${esc(b.id)}"><span>${esc(b.title || '(제목 없음)')}</span><small>${esc(b.author || '')}${b.author ? ' · ' : ''}${b.finish ? 'DONE ' + esc(ymd(b.finish)) : 'READING'} · ${(b.marks || []).length} MARKED</small></button></li>`).join('')}</ul>`
+  ${bs.length ? `<ul class="lst">${bs.map(b => `<li><button type="button" data-id="${esc(b.id)}"><span>${esc(b.title || '(제목 없음)')}</span><small class="meta">${b.author ? `<span class="au">${esc(b.author)}</span><span class="nw">&nbsp;·&nbsp;</span>` : ''}<span class="nw">${esc(period(b))} · ${(b.marks || []).length} MARKED</span></small></button></li>`).join('')}</ul>`
     : '<p class="hint">책을 추가하면 라이브러리 카드와 독서 영수증을 출력할 수 있습니다.</p>'}`;
   $('#add').onclick = () => {
     // 새 책 번호 = 직전에 추가한 책 번호 + 1
