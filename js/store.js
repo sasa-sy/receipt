@@ -1,11 +1,10 @@
 // 저장 데이터: 기기 브라우저(localStorage)에 보관
-// 새 기능의 데이터는 각 모듈 파일에서 S.키 ??= 기본값 으로 추가한다
+// 새 기능의 데이터는 D에 기본값을 추가한다 (가계부 기록은 ledger 앱이 처음 열릴 때 가져감)
 export const K = 'receipts.v1';
 export const D = {
   books: [], seq: 0,
   shop: { where: '', date: '', items: [], blank: 2 },
   set: { type: 'r', rw: 57, lw: 50, lh: 70, dpi: 203 },
-  ledger: { entries: [], cats: ['FOOD', 'CAFE', 'LIVING', 'TRANSPORT', 'BILLS', 'CLASS', 'HOBBY', 'STYLE', 'ETC'] },
 };
 
 const load = () => {

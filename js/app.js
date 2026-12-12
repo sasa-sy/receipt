@@ -2,10 +2,9 @@
 // 새 기능 추가 = js/modules/ 에 파일 하나 만들고 아래 MODULES 목록에 한 줄 추가
 import reading from './modules/reading.js';
 import shopping from './modules/shopping.js';
-import ledger from './modules/ledger.js';
 import settings from './modules/settings.js';
 
-const MODULES = [reading, shopping, ledger, settings];
+const MODULES = [reading, shopping, settings];
 
 const nav = document.getElementById('nav');
 nav.innerHTML = MODULES.map(m => `<button type="button" data-v="${m.id}">${m.label}</button>`).join('');

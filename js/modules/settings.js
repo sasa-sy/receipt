@@ -7,17 +7,11 @@ function view() {
   app().innerHTML = `<h2>PRINT</h2>
   <p class="hint">각 화면 미리보기 위 톱니바퀴에서도 바꿀 수 있습니다.</p>
   <div class="pp" id="ps">${printRows()}</div>
-  <div class="dash"></div><h2>LEDGER CATEGORIES</h2>
-  <label class="f">쉼표로 구분 · 순서대로 표시<input id="cats" value="${esc(S.ledger.cats.join(', '))}" autocomplete="off"></label>
   <div class="dash"></div><h2>BACKUP</h2>
   <div class="bar"><button class="btn sm" id="ex" type="button">EXPORT</button><label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer">IMPORT<input type="file" id="im" accept="application/json,.json" hidden></label><button class="btn sm" id="ca" type="button">CLEAR ALL</button></div>
   <div id="msg"></div><textarea class="inp" id="bx" hidden readonly></textarea>`;
 
   bindPrint($('#ps'));
-  $('#cats').onchange = e => {
-    const c = [...new Set(e.target.value.split(',').map(x => x.trim().toUpperCase()).filter(Boolean))];
-    if (c.length) { S.ledger.cats = c; save(); } e.target.value = S.ledger.cats.join(', ');
-  };
 
   $('#ex').onclick = async () => {
     const data = JSON.stringify(S, null, 1);
