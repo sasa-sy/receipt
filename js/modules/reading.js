@@ -16,7 +16,7 @@ function buildCard(b, n = slots) {
     L.box([['TITLE /', b.title || ''], ['AUTHOR /', b.author || ''], ['PUB /', b.pub || ''], ['LENGTH /', b.length ? b.length + ' ' + u[1] : '']]);
     L.row(`OUT ${ymd(b.start) || '__.__.__'}`, 'IN __.__.__', { size: 15 }); L.gap(6);
     L.stars('RATING', 0, 16, 15); L.dash();
-    L.blanks(n, cols, u[2]); L.rule(); L.stamp('RETURNED');
+    L.blanks(n, cols, u[2]); L.rule(); L.stamp('RETURNED', 'date');
   };
 }
 

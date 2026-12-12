@@ -86,10 +86,15 @@ export function engine(ctx, W, dry) {
     }
   };
 
-  // 도장 칸
-  L.stamp = label => {
+  // 도장 칸. sub = 이름 아래 줄 (예: 날짜 빈칸)
+  L.stamp = (label, sub = '') => {
     font(F); const lw = ctx.measureText(label).width, bw = Math.min(150, L.x1 - L.x0 - lw - 14), bh = Math.round(bw * .65);
     put(label, L.x0, L.y + F);
+    if (sub === 'date') {
+      // 손으로 적을 날짜 칸: ___ . ___ . ___
+      font(15); const y = L.y + F + 30, seg = 28, dw = ctx.measureText('.').width + 6; let x = L.x0 + 4;
+      for (let i = 0; i < 3; i++) { if (!dry) ctx.fillRect(x, y, seg, 2); x += seg; if (i < 2) { put('.', x + 3, y); x += dw; } }
+    } else if (sub) { font(15); put(sub, L.x0 + 8, L.y + F + 30); }
     if (!dry) { ctx.lineWidth = 2; ctx.strokeRect(L.x1 - bw, L.y, bw, bh); }
     L.y += bh + 6;
   };
