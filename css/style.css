@@ -1,0 +1,50 @@
+@font-face{font-family:DM;src:url(https://cdn.jsdelivr.net/npm/@fontsource/departure-mono@5.2.2/files/departure-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:G11;src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11.woff2) format("woff2")}
+@font-face{font-family:G11B;src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#6b6b6b;--line:#111}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 DM,G11,ui-monospace,monospace;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:sticky;top:0;background:var(--bg);border-bottom:2px solid var(--line);z-index:2}
+.hd{max-width:720px;margin:0 auto;padding:12px 16px 0}
+.hd h1{font-size:22px;margin:0 0 8px;letter-spacing:.04em;font-weight:400}
+nav{display:flex;gap:0}
+nav button{flex:1;min-height:44px;border:0;background:none;border-bottom:3px solid transparent;cursor:pointer;font-size:15px}
+nav button[aria-current=true]{border-color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:16px 16px 64px}
+.dash{border-top:1px dashed var(--line);margin:16px 0}
+.btn{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-size:15px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{border-bottom:1px dashed var(--line)}
+.lst button{width:100%;text-align:left;background:none;border:0;padding:12px 0;cursor:pointer;display:grid;gap:2px}
+.lst small,.hint{color:var(--mute);font-size:13px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+label.f input,label.f select,.inp{font-size:16px;color:var(--ink);border:0;border-bottom:1.5px solid var(--ink);background:none;padding:6px 0;border-radius:0;width:100%}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.f-wide{grid-column:1/-1}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;width:100%}
+.seg button{min-height:40px;padding:0 4px;border:0;border-left:1.5px solid var(--ink);background:none;cursor:pointer;font-size:14px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-family:DM,G11B,monospace}
+.sr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;margin-top:10px;font-size:13px}
+.mm{display:flex;gap:8px;align-items:center}.mm input{width:64px;text-align:center}
+.opt{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.stars{display:flex;gap:4px}
+.stars button{width:40px;height:40px;border:0;background:none;font-size:26px;cursor:pointer;padding:0;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);padding:2px 4px 2px 10px;font-size:14px}
+.chip button{border:0;background:none;cursor:pointer;width:28px;height:28px;font-size:16px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 56px 96px 36px;gap:8px;align-items:end;margin-bottom:8px}
+.srow button{height:36px;border:0;background:none;cursor:pointer;font-size:18px}
+.nob{background:none;border:0;padding:4px 0;cursor:pointer;font:inherit;font-size:13px;text-decoration:underline dotted}
+.pv{display:grid;gap:10px;justify-items:center;margin-top:8px}
+.pv img{width:100%;max-width:300px;border:1px solid #ccc;image-rendering:pixelated;background:#fff}
+#warn{color:#b00;font-size:13px;text-align:center}
+#msg{min-height:20px;font-size:13px;color:var(--mute);text-align:center}
+h2{font-size:18px;font-weight:400;margin:0 0 12px;letter-spacing:.03em}
+textarea.inp{min-height:120px;border:1.5px solid var(--ink);padding:8px;font-size:13px}
