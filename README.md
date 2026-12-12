@@ -6,7 +6,7 @@
 ## 기능
 - READING: 읽는 동안 쓰는 LIBRARY CARD, 다 읽은 뒤의 READING RECEIPT
 - SHOPPING: 체크칸이 있는 장보기 목록 (금액 없음)
-- LEDGER: 가계부. 날짜별 내역(품목·금액·분류) → DAY / WEEK / MONTH 영수증. 한 주는 월요일 시작
+- LEDGER: 가계부. 월간 달력에서 날짜를 눌러 그날 내역(품목·금액·분류) 입력 → DAY / WEEK / MONTH 영수증. 한 주는 월요일 시작
 - 출력 설정: 각 미리보기 위 톱니바퀴 또는 SETTINGS. 영수증지 57·80mm / 라벨 가로×세로 직접 입력, 203·300 DPI
 - SETTINGS: 가계부 분류 편집, 백업
 - 데이터는 기기 브라우저(localStorage)에만 저장

@@ -85,38 +85,68 @@ function buildMonth(s) {
 const B = { day: buildDay, week: buildWeek, month: buildMonth };
 const redraw = () => later(() => render(B[mode](sel), `ledger-${mode}-${sel}.png`));
 
-/* ---------- 화면 ---------- */
+/* ---------- 화면: 월간 달력 + 선택한 날의 내역 ---------- */
 const newEntry = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), date: sel, item: '', amount: '', cat: '' });
+const filled = e => e.item.trim() || +e.amount;
+const kWon = n => n >= 10000 ? Math.round(n / 1000) + 'k' : won(n);
+
+function calendar() {
+  const first = sel.slice(0, 8) + '01', start = monday(first), d0 = toD(first);
+  const last = toS(new Date(d0.getFullYear(), d0.getMonth() + 1, 0));
+  const end = addDays(monday(last), 6), t = today();
+  let h = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map(x => `<div class="ch">${x}</div>`).join('');
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    const v = sum(onDay(d)), cls = [d < first || d > last ? 'o' : '', d === t ? 't' : '', d === sel ? 'on' : ''].join(' ');
+    h += `<button type="button" class="cd ${cls}" data-d="${d}" aria-label="${ymd(d)}${v ? ' ' + won(v) + '원' : ''}">${+d.slice(8)}<small>${v ? kWon(v) : ''}</small></button>`;
+  }
+  return h;
+}
 
 function view() {
-  const lg = LG(); let rows = onDay(sel);
+  const lg = LG();
+  // 다른 날의 빈 줄은 정리하고, 선택한 날에는 입력 줄을 하나 보장
+  lg.entries = lg.entries.filter(e => e.date === sel || filled(e));
+  let rows = onDay(sel);
   if (!rows.length) { lg.entries.push(newEntry()); rows = onDay(sel); }
+  const ym = sel.slice(0, 7), mTotal = sum(lg.entries.filter(e => e.date.startsWith(ym)));
   const catOpts = v => `<option value="">—</option>${lg.cats.map(c => `<option ${c === v ? 'selected' : ''}>${esc(c)}</option>`).join('')}`;
-  app().innerHTML = `<h2>LEDGER</h2>
-  <div class="bar"><button class="btn sm" id="prev" type="button" aria-label="전날">‹</button><input type="date" class="inp" id="dt" value="${esc(sel)}" style="width:auto;flex:1"><button class="btn sm" id="next" type="button" aria-label="다음날">›</button><button class="btn sm" id="tdy" type="button">TODAY</button></div>
+
+  app().innerHTML = `<div class="calh"><button class="btn sm" id="pm" type="button" aria-label="지난달">‹</button><h2 style="margin:0">${ym.replace('-', '.')}</h2><button class="btn sm" id="nm" type="button" aria-label="다음 달">›</button></div>
+  <div class="calt"><span>TOTAL</span><span>KRW ${won(mTotal)}</span></div>
+  <div class="cal">${calendar()}</div>
+  <div class="bar" style="justify-content:space-between;margin-top:8px"><button class="btn sm" id="tdy" type="button">TODAY</button><span class="hint">날짜를 누르면 그날 내역을 적습니다</span></div>
   <div class="dash"></div>
-  <div class="srow lrow hint"><span>ITEM</span><span>AMOUNT</span><span>CATEGORY</span><span></span></div>
+  <div class="bar" style="justify-content:space-between"><h2 style="margin:0">${ymd(sel)} ${DOW[toD(sel).getDay()]}</h2><span id="dsum"></span></div>
+  <div class="srow lrow hint" style="margin-top:8px"><span>ITEM</span><span>AMOUNT</span><span>CATEGORY</span><span></span></div>
   ${rows.map(e => `<div class="srow lrow"><input class="inp" data-id="${esc(e.id)}" data-f="item" value="${esc(e.item)}" placeholder="라떼"><input class="inp" data-id="${esc(e.id)}" data-f="amount" inputmode="numeric" value="${esc(e.amount ? won(e.amount) : '')}" placeholder="0"><select class="inp" data-id="${esc(e.id)}" data-f="cat">${catOpts(e.cat)}</select><button type="button" data-rm="${esc(e.id)}" aria-label="삭제">×</button></div>`).join('')}
-  <div class="bar" style="margin-top:8px"><button class="btn sm" id="ar" type="button">+ ITEM</button><span class="hint" id="dsum">TODAY ${won(sum(rows))}</span></div>
+  <div class="bar" style="margin-top:8px"><button class="btn sm" id="ar" type="button">+ ITEM</button></div>
   <div class="dash"></div>
   <div class="sr"><span>PRINT</span>${seg('mode', [['day', 'DAY'], ['week', 'WEEK'], ['month', 'MONTH']], mode)}</div>
   ${pvBlock()}`;
 
   const go = s => { sel = s; view(); };
-  $('#dt').onchange = e => { if (e.target.value) go(e.target.value); };
-  $('#prev').onclick = () => go(addDays(sel, -1)); $('#next').onclick = () => go(addDays(sel, 1)); $('#tdy').onclick = () => go(today());
+  const shiftMonth = n => { const d = toD(sel.slice(0, 8) + '01'); d.setMonth(d.getMonth() + n); go(toS(d)); };
+  $('#pm').onclick = () => shiftMonth(-1); $('#nm').onclick = () => shiftMonth(1); $('#tdy').onclick = () => go(today());
+  app().querySelectorAll('[data-d]').forEach(b => b.onclick = () => go(b.dataset.d));
 
   const find = id => lg.entries.find(x => x.id === id);
-  const dsum = () => { $('#dsum').textContent = (sel === today() ? 'TODAY ' : ymd(sel) + ' ') + won(sum(onDay(sel))); };
-  dsum();
+  // 입력 중에는 달력 칸과 합계만 고친다 (화면 전체를 다시 그리지 않음)
+  const refresh = () => {
+    $('#dsum').textContent = won(sum(onDay(sel)));
+    const c = app().querySelector(`[data-d="${sel}"] small`); if (c) { const v = sum(onDay(sel)); c.textContent = v ? kWon(v) : ''; }
+    app().querySelector('.calt span:last-child').textContent = 'KRW ' + won(sum(lg.entries.filter(e => e.date.startsWith(ym))));
+  };
+  refresh();
   app().querySelectorAll('[data-f]').forEach(inp => inp.oninput = inp.onchange = () => {
     const e = find(inp.dataset.id), f = inp.dataset.f;
-    if (f === 'amount') { e.amount = inp.value.replace(/\D/g, ''); if (inp.type !== 'select-one' && document.activeElement !== inp) inp.value = e.amount ? won(e.amount) : ''; }
-    else e[f] = inp.value;
-    save(); dsum(); redraw();
+    e[f] = f === 'amount' ? inp.value.replace(/\D/g, '') : inp.value;
+    save(); refresh(); redraw();
   });
   // 금액 칸: 입력 중엔 숫자만, 벗어나면 쉼표
-  app().querySelectorAll('[data-f=amount]').forEach(inp => { inp.onfocus = () => { inp.value = find(inp.dataset.id).amount; }; inp.onblur = () => { const a = find(inp.dataset.id).amount; inp.value = a ? won(a) : ''; }; });
+  app().querySelectorAll('[data-f=amount]').forEach(inp => {
+    inp.onfocus = () => { inp.value = find(inp.dataset.id).amount; };
+    inp.onblur = () => { const a = find(inp.dataset.id).amount; inp.value = a ? won(a) : ''; };
+  });
   // 품목·금액에서 Enter → 새 줄
   app().querySelectorAll('[data-f=item],[data-f=amount]').forEach(inp => inp.onkeydown = ev => {
     if (ev.key !== 'Enter') return; lg.entries.push(newEntry()); save(); view();
@@ -129,6 +159,6 @@ function view() {
 }
 
 // 다른 탭으로 갈 때 비어 있는 줄 정리
-const leave = () => { LG().entries = LG().entries.filter(e => e.item.trim() || +e.amount); save(); };
+const leave = () => { LG().entries = LG().entries.filter(filled); save(); };
 
 export default { id: 'ledger', label: 'LEDGER', view, redraw, leave };
